@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "minecraft:components": {
+      "minecraft:entity_data": {
+        "id": "minecraft:player",
+        "DeathTime": 1
+      }
+    }
+  }
+}

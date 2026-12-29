@@ -1,0 +1,18 @@
+{
+  "criteria": {
+    "die": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:player_head"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "experience": 50,
+    "function": "survivors_core:first_blood/check"
+  }
+}

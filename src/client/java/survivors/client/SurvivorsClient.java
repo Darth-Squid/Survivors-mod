@@ -26,8 +26,6 @@ public class SurvivorsClient implements ClientModInitializer {
 			Survivors.id("survivors")
 	);
 
-	public static List<Ability> ABILITIES = new ArrayList<>();
-
 	@Override
 	public void onInitializeClient() {
 		KeyMapping openMenuKey = KeyMappingHelper.registerKeyMapping(

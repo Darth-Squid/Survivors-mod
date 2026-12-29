@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XOX",
+    "OXO",
+    "XOX"
+  ],
+  "key": {
+    "X": "minecraft:gunpowder",
+    "O": "minecraft:coarse_dirt"
+  },
+  "result": {
+    "id": "minecraft:tnt"
+  }
+}

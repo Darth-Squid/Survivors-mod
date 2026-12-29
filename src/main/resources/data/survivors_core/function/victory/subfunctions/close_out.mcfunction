@@ -1,0 +1,1 @@
+execute as @a[gamemode=survival] run function survivors_core:victory/subfunctions/x_close_out

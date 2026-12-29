@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XOX",
+    "ORO",
+    "XOX"
+  ],
+  "key": {
+    "X": "minecraft:gunpowder",
+    "O": "#minecraft:leaves",
+    "R": "minecraft:redstone_block"
+  },
+  "result": {
+    "id": "minecraft:creeper_spawn_egg"
+  }
+}

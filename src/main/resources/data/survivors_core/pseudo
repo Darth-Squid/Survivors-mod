@@ -1,0 +1,17 @@
+Player reaches level
+Give player achievement
+Achievement enables a trigger command for player
+Trigger command unlocks button on the dialogue
+
+Dialogue
+Player clicks their level
+Dialogue disappears
+2 random numbers are rolled
+Play sound
+Summon 2 interaction entities assigned to the players, 2 blocks ahead and 1 to the left and right
+Interactions are tagged with which value they are
+Interactions use their value as a conditional to summon a corresponding Item Display
+Right Clicking the interaction displays a dialogue describing what it does
+Player can choose Accept or Cancel
+If player chooses Accept, detect interacter and use it as an execute target
+Kill all entities involved based on their team and type

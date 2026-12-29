@@ -1,17 +1,29 @@
 package survivors;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.sun.jdi.connect.Connector;
 import net.fabricmc.api.ModInitializer;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.data.worldgen.DimensionTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
+import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import survivors.networking.ConfirmAbilityPacket;
@@ -23,6 +35,9 @@ import java.util.*;
 
 public class Survivors implements ModInitializer {
 	public static final String MOD_ID = "survivors";
+	public static Map<ServerPlayer, Boolean> SAFE_FALL = new HashMap<>();
+
+	public static int PVP_IMMUNITY_TIME = 0;
 
 	// This logger is used to write text to the console and the log file.
 	// It is considered best practice to use your mod id as the logger's name.
@@ -44,10 +59,47 @@ public class Survivors implements ModInitializer {
 		PayloadTypeRegistry.serverboundPlay().register(ConfirmAbilityPacket.TYPE, ConfirmAbilityPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RequestAbilitiesPacket.TYPE, RequestAbilitiesPacket.CODEC);
 
+		SurvivorsCommand.register();
+
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			SaveDataManager data = SaveDataManager.get(server);
+			ServerLevel ow = server.getLevel(Level.OVERWORLD);
+
+			if (PVP_IMMUNITY_TIME > 0){
+				ow.getGameRules().set(GameRules.PVP, true, ow.getServer());
+				PVP_IMMUNITY_TIME--;
+			}
+			else if (ow.getGameRules().get(GameRules.PVP)){
+				ow.getGameRules().set(GameRules.PVP, false, ow.getServer());
+			}
 
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+				ServerLevel level = player.level();
+
+				ChatFormatting color;
+
+				if (PVP_IMMUNITY_TIME > 30 * 60 * 20){
+					color = ChatFormatting.DARK_GREEN;
+				} else if (PVP_IMMUNITY_TIME > 20 * 60 * 20) {
+					color = ChatFormatting.GREEN;
+				} else if (PVP_IMMUNITY_TIME > 10 * 60 * 20) {
+					color = ChatFormatting.YELLOW;
+				} else if (PVP_IMMUNITY_TIME > 5 * 60 * 20) {
+					color = ChatFormatting.RED;
+				}
+				else {
+					color = ChatFormatting.DARK_RED;
+				}
+
+				if (PVP_IMMUNITY_TIME > 0) {
+					player.sendSystemMessage(
+							Component.literal("Grace period: ").withStyle(style -> style.withColor(ChatFormatting.GREEN))
+									.append(ticksToTime(PVP_IMMUNITY_TIME, color))
+							, true);
+				}
+
+
+				//PUT OTHER TICK CODE ABOVE THIS BIT
 				UUID uuid = player.getUUID();
 				List<Ability> abilities = data.getAbilities(uuid);
 
@@ -57,25 +109,15 @@ public class Survivors implements ModInitializer {
 
 				int milestone = player.experienceLevel / 10;
 
+				if (milestone <= 0) {
+					continue;
+				}
+
 				if (milestone <= LAST_ABILITY_MILESTONE.getOrDefault(uuid, 0)) {
 					continue;
 				}
 
-				List<Ability> missing = ABILITIES.stream().filter(ability -> !abilities.contains(ability)).toList();
-
-				if (missing.size() < 2) {
-					continue;
-				}
-
-				RandomSource random = player.level().getRandom();
-
-				Ability choice1 = missing.get(random.nextInt(missing.size()));
-				missing = missing.stream().filter(ability -> !ability.equals(choice1)).toList();
-				Ability choice2 = missing.get(random.nextInt(missing.size()));
-				PEOPLE_WHO_NEED_ABILITIES.put(uuid, List.of(choice1, choice2));
-				LAST_ABILITY_MILESTONE.put(uuid, milestone);
-
-				ServerPlayNetworking.send(player, new OpenAbilityMenuPacket(choice1, choice2));
+				rollAbilities(player);
 			}
 		});
 
@@ -113,7 +155,67 @@ public class Survivors implements ModInitializer {
 		});
 	}
 
+	public static void rollAbilities(ServerPlayer player){
+		SaveDataManager data = SaveDataManager.get(player.level().getServer());
+
+		UUID uuid = player.getUUID();
+		List<Ability> abilities = data.getAbilities(uuid);
+
+		List<Ability> missing = ABILITIES.stream().filter(ability -> !abilities.contains(ability)).toList();
+
+		if (missing.size() < 2) {
+			return;
+		}
+
+		RandomSource random = player.level().getRandom();
+
+		Ability choice1 = missing.get(random.nextInt(missing.size()));
+		missing = missing.stream().filter(ability -> !ability.equals(choice1)).toList();
+		Ability choice2 = missing.get(random.nextInt(missing.size()));
+		PEOPLE_WHO_NEED_ABILITIES.put(uuid, List.of(choice1, choice2));
+
+		ServerPlayNetworking.send(player, new OpenAbilityMenuPacket(choice1, choice2));
+	}
+
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
+	}
+
+	public static Component ticksToTime(int ticks, ChatFormatting colour){
+		int totalSeconds = ticks / 20;
+
+		int hours = totalSeconds / 3600;
+		int mins = (totalSeconds % 3600) / 60;
+		int seconds = totalSeconds % 60;
+
+		String text = "";
+		if (hours > 0){
+			text += String.format("%dh ", hours);
+		}
+		if (mins > 0){
+			text += String.format("%dm ", mins);
+		}
+		text += String.format("%ds", seconds);
+
+		return Component.literal(text).withStyle(style -> style.withColor(colour));
+	}
+
+	public static Component ticksToTime(int ticks) {
+		int totalSeconds = ticks / 20;
+
+		int hours = totalSeconds / 3600;
+		int mins = (totalSeconds % 3600) / 60;
+		int seconds = totalSeconds % 60;
+
+		String text = "";
+		if (hours > 0){
+			text += String.format("%dh ", hours);
+		}
+		if (mins > 0){
+			text += String.format("%dm ", mins);
+		}
+		text += String.format("%ds", seconds);
+
+		return Component.literal(text);
 	}
 }

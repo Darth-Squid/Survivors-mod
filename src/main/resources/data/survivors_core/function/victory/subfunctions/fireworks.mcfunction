@@ -1,0 +1,1 @@
+execute as @a[gamemode=survival] run summon firework_rocket ~ ~9 ~ {FireworksItem:{id:firework_rocket,components:{fireworks:{explosions:[{shape:small_ball,colors:[I;16777215],fade_colors:[I;16755014]},{has_twinkle:1b,shape:small_ball,colors:[I;16755014],fade_colors:[I;16777215]}]}}}}

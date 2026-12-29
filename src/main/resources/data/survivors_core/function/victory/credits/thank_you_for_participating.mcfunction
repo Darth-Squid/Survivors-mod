@@ -1,0 +1,2 @@
+title @a title [{"color": "red","text": "T","bold": true},{"color": "gold","text": "h","bold": true},{"color": "yellow","text": "a","bold": true},{"color": "green","text": "n","bold": true},{"color": "aqua","text": "k","bold": true},{"color": "blue","text": " Y","bold": true}, {"color": "dark_purple","text": "o","bold": true}, {"color": "light_purple","text": "u","bold": true}]
+title @a subtitle {"text": "LotusTea___", "color": "white", "underlined": true}

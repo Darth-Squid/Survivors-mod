@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:entity_properties",
+  "entity": "this",
+  "predicate": {
+    "minecraft:slots": {
+      "hotbar.*": {
+        "items": "minecraft:totem_of_undying",
+        "components": {
+          "minecraft:item_name": "2nd Chance"
+        }
+      },
+      "inventory.*": {
+        "items": "minecraft:totem_of_undying",
+        "components": {
+          "minecraft:item_name": "2nd Chance"
+        }
+      }
+    }
+  }
+}

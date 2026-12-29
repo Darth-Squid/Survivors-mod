@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "###",
+    "SIS",
+    "SRS"
+  ],
+  "key": {
+    "S": "#minecraft:stone_crafting_materials",
+    "I": "minecraft:iron_ingot",
+    "#": "#minecraft:planks",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "minecraft:piston"
+  }
+}

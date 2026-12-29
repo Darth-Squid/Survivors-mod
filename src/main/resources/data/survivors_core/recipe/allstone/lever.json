@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "Q",
+    "S"
+  ],
+  "key": {
+    "S": "#minecraft:stone_crafting_materials",
+    "Q": "minecraft:stick"
+  },
+  "result": {
+    "id": "minecraft:lever"
+  }
+}

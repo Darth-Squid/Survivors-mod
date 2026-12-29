@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "XOX",
+    "O#O",
+    "X X"
+  ],
+  "key": {
+    "X": "minecraft:copper_ingot",
+    "O": "minecraft:iron_ingot",
+    "#": "minecraft:glass"
+  },
+  "result": {
+    "id": "minecraft:copper_grate",
+    "components": {
+        "minecraft:equippable": {
+            "slot": "head",
+            "equip_sound": "minecraft:block.copper_grate.step",
+            "dispensable": true,
+            "swappable": true,
+            "damage_on_hurt": true,
+            "equip_on_interact": true
+      },
+      "minecraft:enchantments": {
+            "minecraft:respiration": 3,
+            "minecraft:aqua_affinity": 1,
+            "minecraft:protection": 2
+      },
+      "max_damage": 155,
+      "damage": 0
+    } 
+  }
+}

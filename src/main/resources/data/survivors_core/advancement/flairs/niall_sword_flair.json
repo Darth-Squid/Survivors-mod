@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "die": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:diamond_sword"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "survivors_core:flairs/niall_flair"
+  },
+  "sends_telemetry_event": false
+}

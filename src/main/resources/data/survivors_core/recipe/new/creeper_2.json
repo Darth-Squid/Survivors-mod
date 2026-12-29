@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    [
+      "minecraft:creeper_spawn_egg"
+    ],
+    [
+      "minecraft:fire_charge"
+    ]
+  ],
+  "result": {
+    "id": "minecraft:creeper_spawn_egg",
+    "components": {
+      "item_name": "Primed Creeper Spawn Egg",
+      "minecraft:entity_data": {
+        "id": "minecraft:creeper",
+        "Fuse": 30,
+        "ignited": true
+      }
+    }
+  }
+}

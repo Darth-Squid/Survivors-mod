@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "DDD",
+    " S ",
+    " I "
+  ],
+  "key": {
+    "D": "minecraft:diamond",
+    "S": "minecraft:heart_of_the_sea",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "minecraft:trident",
+    "components": {
+      "minecraft:enchantments": {
+        "minecraft:loyalty": 3,
+        "minecraft:channeling": 1
+      }
+    }
+  }
+}

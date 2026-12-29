@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "F",
+    "G"
+  ],
+  "key": {
+    "F": "minecraft:honey_bottle",
+    "G": "minecraft:piston"
+  },
+  "result": {
+    "id": "minecraft:sticky_piston"
+  }
+}

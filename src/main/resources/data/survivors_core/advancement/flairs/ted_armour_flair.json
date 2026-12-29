@@ -1,0 +1,27 @@
+{
+  "criteria": {
+    "die": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:iron_helmet",
+              "minecraft:iron_chestplate",
+              "minecraft:iron_leggings",
+              "minecraft:iron_boots",
+              "minecraft:diamond_helmet",
+              "minecraft:diamond_chestplate",
+              "minecraft:diamond_leggings",
+              "minecraft:diamond_boots"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "function": "survivors_core:flairs/ted_flair"
+  },
+  "sends_telemetry_event": false
+}

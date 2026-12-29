@@ -1,0 +1,1 @@
+execute as @a if entity @s[scores={survivors.deaths=0..}] run function survivors:die_properly

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "F",
+    "S",
+    "G"
+  ],
+  "key": {
+    "F": "minecraft:flint",
+    "S": "minecraft:stick",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "count": 4,
+    "id": "minecraft:spectral_arrow"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:player_head",
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "minecraft:damage_resistant": {
+                  "types": [
+                    "minecraft:cactus",
+                    "minecraft:falling_anvil",
+                    "minecraft:falling_stalactite",
+                    "minecraft:lightning_bolt",
+                    "minecraft:explosion",
+                    "minecraft:in_fire",
+                    "minecraft:lava",
+                    "minecraft:on_fire",
+                    "minecraft:player_explosion"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "minecraft:fill_player_head",
+              "entity": "this"
+            }
+          ]
+        }
+      ],
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      }
+    }
+  ]
+}

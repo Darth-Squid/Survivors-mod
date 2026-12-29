@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "QRR",
+    "SSS"
+  ],
+  "key": {
+    "S": "#minecraft:stone_crafting_materials",
+    "Q": "minecraft:quartz",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "minecraft:observer"
+  }
+}

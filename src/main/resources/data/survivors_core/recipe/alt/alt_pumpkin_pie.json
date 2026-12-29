@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    [
+      "minecraft:sugar"
+    ],
+    [
+      "minecraft:pumpkin"
+    ],
+    [
+      "minecraft:wheat"
+    ]
+  ],
+  "result": {
+    "id": "minecraft:pumpkin_pie"
+  }
+}
