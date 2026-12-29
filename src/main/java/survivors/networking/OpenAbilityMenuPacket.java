@@ -1,16 +1,52 @@
 package survivors.networking;
 
-import net.minecraft.core.BlockPos;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
+import survivors.Ability;
 import survivors.Survivors;
 
-public class OpenAbilityMenuPacket implements CustomPacketPayload {
-    public static final Identifier SUMMON_LIGHTNING_PAYLOAD_ID = Identifier.fromNamespaceAndPath(Survivors.MOD_ID, "summon_lightning");
-    public static final CustomPacketPayload.Type<OpenAbilityMenuPacket> ID = new CustomPacketPayload.Type<>(SUMMON_LIGHTNING_PAYLOAD_ID);
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenAbilityMenuPacket> CODEC = StreamCodec.unit(OpenAbilityMenuPacket::new);
+public record OpenAbilityMenuPacket(
+        Ability choice1,
+        Ability choice2
+) implements CustomPacketPayload {
+
+    public static final Type<OpenAbilityMenuPacket> ID =
+            new Type<>(
+                    Identifier.fromNamespaceAndPath(
+                            Survivors.MOD_ID,
+                            "open_ability_menu"
+                    )
+            );
+
+    public static final StreamCodec<ByteBuf, Ability> ABILITY_CODEC =
+            ByteBufCodecs.TRUSTED_COMPOUND_TAG.map(
+                    tag -> Ability.CODEC.parse(
+                            NbtOps.INSTANCE,
+                            tag
+                    ).getOrThrow(),
+
+                    ability -> (CompoundTag) Ability.CODEC.encodeStart(
+                            NbtOps.INSTANCE,
+                            ability
+                    ).getOrThrow()
+            );
+
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenAbilityMenuPacket> CODEC =
+            StreamCodec.composite(
+                    ABILITY_CODEC,
+                    OpenAbilityMenuPacket::choice1,
+
+                    ABILITY_CODEC,
+                    OpenAbilityMenuPacket::choice2,
+
+                    OpenAbilityMenuPacket::new
+            );
 
     @Override
     public Type<? extends CustomPacketPayload> type() {
