@@ -2,8 +2,10 @@ package survivors.client;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -13,13 +15,18 @@ import survivors.Survivors;
 import survivors.client.gui.AbilityChoiceMenu;
 import survivors.client.gui.DisplayAbilitiesMenu;
 import survivors.networking.OpenAbilityMenuPacket;
+import survivors.networking.RequestAbilitiesPacket;
+import survivors.networking.SendAbilitiesPacket;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class SurvivorsClient implements ClientModInitializer {
-	KeyMapping.Category KEYMAPPING_CATEGORY = KeyMapping.Category.register(
+	public static final KeyMapping.Category KEYMAPPING_CATEGORY = KeyMapping.Category.register(
 			Survivors.id("survivors")
 	);
+
+	public static List<Ability> ABILITIES = new ArrayList<>();
 
 	@Override
 	public void onInitializeClient() {
@@ -46,10 +53,22 @@ public class SurvivorsClient implements ClientModInitializer {
 			);
 		});
 
-		if (openMenuKey.consumeClick()){
+		ClientPlayNetworking.registerGlobalReceiver(SendAbilitiesPacket.TYPE, (payload, context) -> {
+			ClientLevel level = context.client().level;
+
+			if (level == null) {
+				return;
+			}
+
 			Minecraft.getInstance().gui.setScreen(
-					new DisplayAbilitiesMenu(Component.empty(), List.of())
+					new DisplayAbilitiesMenu(Component.empty(), payload.abilities())
 			);
-		}
+		});
+
+		ClientTickEvents.START_CLIENT_TICK.register(client -> {
+			if (openMenuKey.consumeClick()){
+				ClientPlayNetworking.send(new RequestAbilitiesPacket());
+			}
+		});
 	}
 }

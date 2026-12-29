@@ -106,8 +106,10 @@ public class Survivors implements ModInitializer {
 			PEOPLE_WHO_NEED_ABILITIES.remove(handler.player.getUUID());
 		});
 
-		ServerPlayNetworking.registerGlobalReceiver(ConfirmAbilityPacket.TYPE, (payload, context) -> {
+		ServerPlayNetworking.registerGlobalReceiver(RequestAbilitiesPacket.TYPE, (payload, context) -> {
+			SaveDataManager data = SaveDataManager.get(context.server());
 
+			ServerPlayNetworking.send(context.player(), new SendAbilitiesPacket(data.getAbilities(context.player().getUUID())));
 		});
 	}
 
