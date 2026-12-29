@@ -16,27 +16,9 @@ public record OpenAbilityMenuPacket(
         Ability choice2
 ) implements CustomPacketPayload {
 
-    public static final Type<OpenAbilityMenuPacket> ID =
-            new Type<>(
-                    Identifier.fromNamespaceAndPath(
-                            Survivors.MOD_ID,
-                            "open_ability_menu"
-                    )
-            );
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, Ability> ABILITY_CODEC =
-            ByteBufCodecs.fromCodecWithRegistries(Ability.CODEC);
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, OpenAbilityMenuPacket> CODEC =
-            StreamCodec.composite(
-                    ABILITY_CODEC,
-                    OpenAbilityMenuPacket::choice1,
-
-                    ABILITY_CODEC,
-                    OpenAbilityMenuPacket::choice2,
-
-                    OpenAbilityMenuPacket::new
-            );
+    public static final Type<OpenAbilityMenuPacket> ID = new Type<>(Identifier.fromNamespaceAndPath(Survivors.MOD_ID, "open_ability_menu"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, Ability> ABILITY_CODEC = ByteBufCodecs.fromCodecWithRegistries(Ability.CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenAbilityMenuPacket> CODEC = StreamCodec.composite(ABILITY_CODEC, OpenAbilityMenuPacket::choice1, ABILITY_CODEC, OpenAbilityMenuPacket::choice2, OpenAbilityMenuPacket::new);
 
     @Override
     public Type<? extends CustomPacketPayload> type() {

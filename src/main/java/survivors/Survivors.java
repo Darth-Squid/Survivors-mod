@@ -10,11 +10,14 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.resources.Identifier;
 
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.RandomSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import survivors.networking.ConfirmAbilityPacket;
 import survivors.networking.OpenAbilityMenuPacket;
+import survivors.networking.RequestAbilitiesPacket;
+import survivors.networking.SendAbilitiesPacket;
 
 import java.util.*;
 
@@ -36,14 +39,16 @@ public class Survivors implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(OpenAbilityMenuPacket.ID, OpenAbilityMenuPacket.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(SendAbilitiesPacket.TYPE, SendAbilitiesPacket.CODEC);
+
 		PayloadTypeRegistry.serverboundPlay().register(ConfirmAbilityPacket.TYPE, ConfirmAbilityPacket.CODEC);
+		PayloadTypeRegistry.serverboundPlay().register(RequestAbilitiesPacket.TYPE, RequestAbilitiesPacket.CODEC);
 
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			SaveDataManager data = SaveDataManager.get(server);
 
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				UUID uuid = player.getUUID();
-
 				List<Ability> abilities = data.getAbilities(uuid);
 
 				if (PEOPLE_WHO_NEED_ABILITIES.containsKey(uuid)) {
@@ -56,9 +61,7 @@ public class Survivors implements ModInitializer {
 					continue;
 				}
 
-				List<Ability> missing = ABILITIES.stream()
-						.filter(ability -> !abilities.contains(ability))
-						.toList();
+				List<Ability> missing = ABILITIES.stream().filter(ability -> !abilities.contains(ability)).toList();
 
 				if (missing.size() < 2) {
 					continue;
@@ -67,28 +70,16 @@ public class Survivors implements ModInitializer {
 				RandomSource random = player.level().getRandom();
 
 				Ability choice1 = missing.get(random.nextInt(missing.size()));
-
-				missing = missing.stream()
-						.filter(ability -> !ability.equals(choice1))
-						.toList();
-
+				missing = missing.stream().filter(ability -> !ability.equals(choice1)).toList();
 				Ability choice2 = missing.get(random.nextInt(missing.size()));
-
 				PEOPLE_WHO_NEED_ABILITIES.put(uuid, List.of(choice1, choice2));
-
 				LAST_ABILITY_MILESTONE.put(uuid, milestone);
 
-				ServerPlayNetworking.send(
-						player,
-						new OpenAbilityMenuPacket(choice1, choice2)
-				);
+				ServerPlayNetworking.send(player, new OpenAbilityMenuPacket(choice1, choice2));
 			}
 		});
 
-		ServerPlayNetworking.registerGlobalReceiver(
-				ConfirmAbilityPacket.TYPE,
-				(payload, context) -> {
-					context.server().execute(() -> {
+		ServerPlayNetworking.registerGlobalReceiver(ConfirmAbilityPacket.TYPE, (payload, context) -> {context.server().execute(() -> {
 						ServerPlayer player = context.player();
 						UUID uuid = player.getUUID();
 
@@ -105,26 +96,18 @@ public class Survivors implements ModInitializer {
 						}
 
 						data.addAbility(uuid, payload.ability());
-
-						// Only mark the milestone after a successful unlock.
-						LAST_ABILITY_MILESTONE.put(
-								uuid,
-								player.experienceLevel / 10
-						);
-
+						LAST_ABILITY_MILESTONE.put(uuid, player.experienceLevel / 10);
 						PEOPLE_WHO_NEED_ABILITIES.remove(uuid);
-
-						LOGGER.info(
-								"{} unlocked {}",
-								player.getName().getString(),
-								payload.ability().name
-						);
 					});
 				}
 		);
 
 		ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> {
 			PEOPLE_WHO_NEED_ABILITIES.remove(handler.player.getUUID());
+		});
+
+		ServerPlayNetworking.registerGlobalReceiver(ConfirmAbilityPacket.TYPE, (payload, context) -> {
+
 		});
 	}
 

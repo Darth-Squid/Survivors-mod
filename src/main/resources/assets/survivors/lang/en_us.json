@@ -1,5 +1,6 @@
 {
   "survivors:double_jump": "Double jump",
   "survivors:knockback_resistance": "Knockback resistance",
-  "survivors:bloodscent": "Bloodscent"
+  "survivors:bloodscent": "Bloodscent",
+  "key.survivors.open_menu": "Open menu"
 }
