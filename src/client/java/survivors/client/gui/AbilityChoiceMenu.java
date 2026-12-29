@@ -8,7 +8,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import survivors.Ability;
 
-public class CustomScreen extends Screen {
+public class AbilityChoiceMenu extends Screen {
 
     private final Ability ability1;
     private final Ability ability2;
@@ -17,7 +17,7 @@ public class CustomScreen extends Screen {
     private static final int BUTTON_HEIGHT = 20;
     private static final int BUTTON_GAP = 4;
 
-    public CustomScreen(
+    public AbilityChoiceMenu(
             Component title,
             Ability ability1,
             Ability ability2

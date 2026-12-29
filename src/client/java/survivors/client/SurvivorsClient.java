@@ -6,7 +6,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import survivors.Ability;
-import survivors.client.gui.CustomScreen;
+import survivors.client.gui.AbilityChoiceMenu;
 import survivors.networking.OpenAbilityMenuPacket;
 
 public class SurvivorsClient implements ClientModInitializer {
@@ -23,7 +23,7 @@ public class SurvivorsClient implements ClientModInitializer {
 			Ability ability2 = payload.choice2();
 
 			Minecraft.getInstance().gui.setScreen(
-					new CustomScreen(Component.empty(), ability1, ability2)
+					new AbilityChoiceMenu(Component.empty(), ability1, ability2)
 			);
 		});
 	}
