@@ -1,3 +1,4 @@
+
 package survivors;
 
 import com.mojang.serialization.Codec;
@@ -5,10 +6,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class SaveDataManager extends SavedData {
 
@@ -45,10 +43,6 @@ public class SaveDataManager extends SavedData {
         this.ability_data = new HashMap<>(data);
     }
 
-    public Map<UUID, List<Ability>> getAbilityData() {
-        return ability_data;
-    }
-
     public List<Ability> getAbilities(UUID player) {
         return ability_data.getOrDefault(player, List.of());
     }
@@ -59,9 +53,11 @@ public class SaveDataManager extends SavedData {
     }
 
     public void addAbility(UUID player, Ability ability) {
-        List<Ability> abilities = new java.util.ArrayList<>(
-                getAbilities(player)
-        );
+        List<Ability> abilities = new ArrayList<>(getAbilities(player));
+
+        if (abilities.contains(ability)) {
+            return;
+        }
 
         abilities.add(ability);
         setAbilities(player, abilities);

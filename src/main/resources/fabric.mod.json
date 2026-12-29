@@ -3,9 +3,10 @@
 	"id": "survivors",
 	"version": "${version}",
 	"name": "Survivors",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "MC survivors mod",
 	"authors": [
-		"Me!"
+		"Darth_squidious",
+		"LotusTea___ / MeloditeCat"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",

@@ -1,18 +1,16 @@
+
 package survivors;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 
+import java.util.Objects;
+
 public class Ability {
+
     public static final Codec<Ability> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
                     Identifier.CODEC.fieldOf("name")
@@ -29,15 +27,26 @@ public class Ability {
     public final Component description;
     public final AbilityClass abilityClass;
 
-    public Ability(Identifier name, Component description, AbilityClass abilityClass){
+    public Ability(Identifier name, Component description, AbilityClass abilityClass) {
         this.name = name;
         this.description = description;
         this.abilityClass = abilityClass;
     }
 
-    public Ability(Identifier name, String description, AbilityClass abilityClass){
-        this.name = name;
-        this.description = Component.literal(description);
-        this.abilityClass = abilityClass;
+    public Ability(Identifier name, String description, AbilityClass abilityClass) {
+        this(name, Component.literal(description), abilityClass);
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof Ability other)) return false;
+
+        return name.equals(other.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 }
