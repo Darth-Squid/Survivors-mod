@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class Survivors implements ModInitializer {
@@ -21,6 +22,8 @@ public class Survivors implements ModInitializer {
 	public static final List<Ability> ABILITIES = List.of(
 			new Ability(Identifier.fromNamespaceAndPath(MOD_ID, "double_jump"), "Lets you double jump", AbilityClass.MOVEMENT) //Example ability
 	);
+	public static List<ServerPlayer> PEOPLE_WHO_NEED_ABILITIES = new ArrayList<>();
+
 
 	@Override
 	public void onInitialize() {
@@ -28,9 +31,12 @@ public class Survivors implements ModInitializer {
 			SaveDataManager data = SaveDataManager.get(server);
 
 			for (ServerPlayer player : server.getPlayerList().getPlayers()){
-
-
 				List<Ability> abilities = data.getAbilities(player.getUUID());
+
+				if (player.experienceLevel % 10 == 0 && !PEOPLE_WHO_NEED_ABILITIES.contains(player)){
+					PEOPLE_WHO_NEED_ABILITIES.add(player);
+
+				}
 			}
 		});
 	}
