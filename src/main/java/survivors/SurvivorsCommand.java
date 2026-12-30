@@ -30,7 +30,7 @@ public class SurvivorsCommand {
     public static int start(CommandContext<CommandSourceStack> ctx){
         MinecraftServer server = ctx.getSource().getServer();
 
-        PVP_IMMUNITY_TIME = 30 * 60 * 20;
+        PVP_IMMUNITY_TIME = 10; //30 * 60 * 20;
 
         server.getCommands().performPrefixedCommand(
                 server.createCommandSourceStack(),

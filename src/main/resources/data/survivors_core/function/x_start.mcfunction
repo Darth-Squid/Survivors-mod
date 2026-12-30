@@ -8,7 +8,7 @@ defaultgamemode spectator
 
 effect give @a minecraft:instant_health 1 10 true
 effect give @a minecraft:saturation 20 1 true
-effect give @a minecrfat:resistance 18000
+effect give @a minecraft:resistance 18000
 effect clear @a minecraft:blindness
 
 execute as @a run attribute @s name_tag_distance base set 24
