@@ -4,12 +4,13 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
+import survivors.abilities.bloodscent.ClientNametagData;
 import survivors.Ability;
 import survivors.Survivors;
 import survivors.client.gui.AbilityChoiceMenu;
@@ -17,9 +18,6 @@ import survivors.client.gui.DisplayAbilitiesMenu;
 import survivors.networking.OpenAbilityMenuPacket;
 import survivors.networking.RequestAbilitiesPacket;
 import survivors.networking.SendAbilitiesPacket;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class SurvivorsClient implements ClientModInitializer {
 	public static final KeyMapping.Category KEYMAPPING_CATEGORY = KeyMapping.Category.register(
@@ -35,6 +33,11 @@ public class SurvivorsClient implements ClientModInitializer {
 						InputConstants.KEY_NUMPAD0,
 						KEYMAPPING_CATEGORY
 				));
+
+		ClientNametagData.register();
+		ClientPlayConnectionEvents.DISCONNECT.register((listener, client) -> {
+			ClientNametagData.clear(client.player.getUUID());
+		});
 
 		ClientPlayNetworking.registerGlobalReceiver(OpenAbilityMenuPacket.ID, (payload, context) -> {
 			ClientLevel level = context.client().level;

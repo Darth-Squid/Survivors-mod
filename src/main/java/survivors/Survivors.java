@@ -1,37 +1,31 @@
 package survivors;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.sun.jdi.connect.Connector;
 import net.fabricmc.api.ModInitializer;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.data.worldgen.DimensionTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.network.ServerPlayerConnection;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.gamerules.GameRule;
-import net.minecraft.world.level.gamerules.GameRuleCategory;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import survivors.abilities.bloodscent.NametagPayload;
 import survivors.networking.ConfirmAbilityPacket;
 import survivors.networking.OpenAbilityMenuPacket;
 import survivors.networking.RequestAbilitiesPacket;
 import survivors.networking.SendAbilitiesPacket;
 
 import java.util.*;
+
+import static survivors.Abilities.ABILITIES;
 
 public class Survivors implements ModInitializer {
 	public static final String MOD_ID = "survivors";
@@ -43,11 +37,7 @@ public class Survivors implements ModInitializer {
 	// It is considered best practice to use your mod id as the logger's name.
 	// That way, it's clear which mod wrote info, warnings, and errors.
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-	public static final List<Ability> ABILITIES = List.of(
-			new Ability(Identifier.fromNamespaceAndPath(MOD_ID, "double_jump"), "Lets you double jump", AbilityClass.MOVEMENT), //Example ability
-			new Ability(Identifier.fromNamespaceAndPath(MOD_ID, "knockback_resistance"), "+ 10% less knockback when getting hit", AbilityClass.DEFENSIVE),
-			new Ability(Identifier.fromNamespaceAndPath(MOD_ID, "bloodscent"), "You can see people's health above their heads", AbilityClass.PASSIVE)
-	);
+
 	private static final Map<UUID, List<Ability>> PEOPLE_WHO_NEED_ABILITIES = new HashMap<>();
 	private static final Map<UUID, Integer> LAST_ABILITY_MILESTONE = new HashMap<>();
 
@@ -55,6 +45,7 @@ public class Survivors implements ModInitializer {
 	public void onInitialize() {
 		PayloadTypeRegistry.clientboundPlay().register(OpenAbilityMenuPacket.ID, OpenAbilityMenuPacket.CODEC);
 		PayloadTypeRegistry.clientboundPlay().register(SendAbilitiesPacket.TYPE, SendAbilitiesPacket.CODEC);
+		PayloadTypeRegistry.clientboundPlay().register(NametagPayload.TYPE, NametagPayload.CODEC);
 
 		PayloadTypeRegistry.serverboundPlay().register(ConfirmAbilityPacket.TYPE, ConfirmAbilityPacket.CODEC);
 		PayloadTypeRegistry.serverboundPlay().register(RequestAbilitiesPacket.TYPE, RequestAbilitiesPacket.CODEC);
