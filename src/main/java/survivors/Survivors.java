@@ -13,6 +13,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.slf4j.Logger;
@@ -24,8 +27,9 @@ import survivors.networking.RequestAbilitiesPacket;
 import survivors.networking.SendAbilitiesPacket;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-import static survivors.Abilities.ABILITIES;
+import static survivors.Abilities.*;
 
 public class Survivors implements ModInitializer {
 	public static final String MOD_ID = "survivors";
@@ -94,6 +98,15 @@ public class Survivors implements ModInitializer {
 				UUID uuid = player.getUUID();
 				List<Ability> abilities = data.getAbilities(uuid);
 
+				AtomicBoolean hasHaste = new AtomicBoolean(false);
+				abilities.forEach(ability -> {
+					if (ability.equals(HASTE)) {
+						hasHaste.set(true);
+					}
+				});
+
+				if (hasHaste.get()) player.addEffect(new MobEffectInstance(MobEffects.HASTE, 1, 0, true, true, true));
+
 				if (PEOPLE_WHO_NEED_ABILITIES.containsKey(uuid)) {
 					continue;
 				}
@@ -131,6 +144,14 @@ public class Survivors implements ModInitializer {
 						data.addAbility(uuid, payload.ability());
 						LAST_ABILITY_MILESTONE.put(uuid, player.experienceLevel / 10);
 						PEOPLE_WHO_NEED_ABILITIES.remove(uuid);
+
+						//If ability gives attribute modifiers apply them here
+
+						if (payload.ability().equals(AGILE)){
+							player.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(AGILITY_BONUS);
+							player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY).addTransientModifier(AGILITY_BONUS);
+							player.getAttribute(Attributes.SAFE_FALL_DISTANCE).addTransientModifier(AGILITY_FALL_DAMAGE_BONUS);
+						}
 					});
 				}
 		);

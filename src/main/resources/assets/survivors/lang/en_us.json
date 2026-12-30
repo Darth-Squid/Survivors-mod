@@ -1,7 +1,8 @@
 {
-  "survivors:double_jump": "Double jump",
-  "survivors:knockback_resistance": "Knockback resistance",
   "survivors:bloodscent": "Bloodscent",
+  "survivors:agile": "Agile",
+  "survivors:haste": "Haste",
+
   "key.survivors.open_menu": "Open menu",
   "key.category.survivors.survivors": "Survivors"
 }

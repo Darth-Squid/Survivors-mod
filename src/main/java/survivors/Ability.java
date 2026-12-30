@@ -49,4 +49,12 @@ public class Ability {
     public int hashCode() {
         return Objects.hash(name);
     }
+
+    public static boolean equals(Ability ability1, Ability ability2){
+        return (ability1.name.toString().equals(ability2.name.toString()));
+    }
+
+    public boolean equals(Ability ability){
+        return (this.name.toString().equals(ability.name.toString()));
+    }
 }
