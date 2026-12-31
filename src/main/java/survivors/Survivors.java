@@ -71,6 +71,10 @@ public class Survivors implements ModInitializer {
 			for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 				ServerLevel level = player.level();
 
+				if (Ability.hasAbility(player, LUCK)){
+					player.addEffect(new MobEffectInstance(MobEffects.LUCK, 10, 0, true, true, true));
+				}
+
 				ChatFormatting color;
 
 				if (PVP_IMMUNITY_TIME > 30 * 60 * 20){
@@ -148,9 +152,25 @@ public class Survivors implements ModInitializer {
 						//If ability gives attribute modifiers apply them here
 
 						if (payload.ability().equals(AGILE)){
-							player.getAttribute(Attributes.MOVEMENT_SPEED).addTransientModifier(AGILITY_BONUS);
 							player.getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY).addTransientModifier(AGILITY_BONUS);
 							player.getAttribute(Attributes.SAFE_FALL_DISTANCE).addTransientModifier(AGILITY_FALL_DAMAGE_BONUS);
+						}
+
+						if (payload.ability().equals(RESILIENCE)){
+							player.getAttribute(Attributes.ARMOR).addTransientModifier(RESILIENCE_ARMOUR_BONUS);
+							player.getAttribute(Attributes.ARMOR_TOUGHNESS).addTransientModifier(RESILIENCE_ARMOUR_TOUGHNESS_BONUS);
+						}
+
+						if (payload.ability().equals(STRENGTH)){
+							player.getAttribute(Attributes.ATTACK_DAMAGE).addTransientModifier(STRENGTH_BONUS);
+						}
+
+						if (payload.ability().equals(STURDY)){
+							player.getAttribute(Attributes.KNOCKBACK_RESISTANCE).addTransientModifier(STURDY_BONUS);
+						}
+
+						if (payload.ability().equals(HEARTY)){
+							player.getAttribute(Attributes.MAX_HEALTH).addTransientModifier(HEARTY_BONUS);
 						}
 					});
 				}

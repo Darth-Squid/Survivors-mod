@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 
 import java.util.Objects;
 
@@ -56,5 +57,20 @@ public class Ability {
 
     public boolean equals(Ability ability){
         return (this.name.toString().equals(ability.name.toString()));
+    }
+
+    public static boolean hasAbility(ServerPlayer player, Ability ability){
+        boolean has = false;
+
+        SaveDataManager data = SaveDataManager.get(player.level().getServer());
+
+        for (Ability dataAbility : data.getAbilities(player.getUUID())) {
+            if (ability.name.toString().equals(dataAbility.name.toString())) {
+                has = true;
+                break;
+            }
+        }
+
+        return has;
     }
 }

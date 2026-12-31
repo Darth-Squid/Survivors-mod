@@ -3,7 +3,9 @@
   "package": "survivors.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "EntityMixin",
     "ExampleMixin",
+    "LivingEntityMixin",
     "ServerPlayerMixin"
   ],
   "injectors": {

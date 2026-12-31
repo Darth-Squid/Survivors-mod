@@ -3,6 +3,12 @@
   "survivors:agile": "Agile",
   "survivors:haste": "Haste",
   "survivors:example": "Example ability",
+  "survivors:stalker": "Stalker",
+  "survivors:resilience": "Resilience",
+  "survivors:feather_falling": "Feather falling",
+  "survivors:sturdy": "Sturdy",
+  "survivors:luck": "Lucky",
+  "survivors:hearty": "Hearty",
 
   "key.survivors.open_menu": "Open menu",
   "key.category.survivors.survivors": "Survivors"
